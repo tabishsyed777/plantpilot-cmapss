@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+artifacts/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.duckdb
+*.duckdb.wal
+data/raw/*.zip
+
+.env*
+.coverage
+.DS_Store
+*.egg-info/
