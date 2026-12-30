@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantPilot — Predictive Turbofan Maintenance</title>
+  <meta name="description" content="Predict turbofan maintenance needs from NASA C-MAPSS telemetry and review simulated work orders." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#090c0e; --surface:#101519; --surface-2:#161e24; --border:#212c35; --border-hi:#324350;
+      --text:#e8eef2; --muted:#8ea2b0; --dim:#5f7280; --accent:#fb923c; --accent-soft:rgba(251,146,60,.13);
+      --ok:#22c55e; --ok-soft:rgba(34,197,94,.12); --err:#ef4444; --err-soft:rgba(239,68,68,.12);
+      --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+    }
+    *{box-sizing:border-box;margin:0;padding:0} html,body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5}
+    a{color:inherit;text-decoration:none}
+    .suite-bar{border-bottom:1px solid var(--border);background:#060809;font-size:12px}
+    .suite-inner,.nav-inner,.container{max-width:1280px;margin:0 auto;padding:0 24px}
+    .suite-inner{padding:8px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .suite-links{display:flex;gap:14px;flex-wrap:wrap}.suite-links a{color:var(--muted)}.suite-links a.active{color:var(--accent);font-weight:600}
+    header.nav{border-bottom:1px solid var(--border);background:rgba(9,12,14,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+    .nav-inner{padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#fb923c,#ea580c);display:grid;place-items:center;color:#1a0a02;font-family:var(--mono);font-size:12px;font-weight:800}
+    .btn{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);cursor:pointer;font-family:var(--font)}
+    .btn:hover{border-color:var(--accent)}.btn-ok{background:var(--ok-soft);color:var(--ok);border-color:rgba(34,197,94,.35)}.btn-err{background:var(--err-soft);color:var(--err);border-color:rgba(239,68,68,.35)}.btn-sm{padding:5px 10px;font-size:12px}
+    .hero{padding:46px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:end}
+    .eyebrow{display:inline-flex;font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(251,146,60,.3);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+    .hero p{color:var(--muted);margin-top:12px;font-size:16px}
+    .notice,.kpi,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .notice{font-size:13px;color:var(--muted)}.notice strong{color:var(--text)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 26px}
+    .kpi-label{font-size:12px;color:var(--muted)}.kpi-val{font-size:25px;font-weight:700;font-family:var(--mono);margin-top:6px}.kpi-sub{font-size:12px;color:var(--dim);margin-top:4px}
+    .grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+    .card-title{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+    .card-desc{font-size:13px;color:var(--muted);margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--dim);font-size:11px;text-transform:uppercase;padding:9px;border-bottom:1px solid var(--border)} td{padding:10px 9px;border-bottom:1px solid rgba(33,44,53,.6)}
+    .mono{font-family:var(--mono);font-size:12px}
+    .badge{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--mono);text-transform:uppercase}
+    .b-ok{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(34,197,94,.3)}.b-warn{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(251,146,60,.3)}.b-err{background:var(--err-soft);color:var(--err);border:1px solid rgba(239,68,68,.3)}
+    .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(33,44,53,.6);font-size:13px}.kv:last-child{border-bottom:none}.kv span:first-child{color:var(--muted)}.kv code{font-family:var(--mono);font-size:12px}
+    footer{border-top:1px solid var(--border);margin-top:40px;padding:24px 0 40px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    @media(max-width:960px){.hero,.grid-2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="suite-bar"><div class="suite-inner">
+    <span class="mono" style="color:var(--dim)">INDUSTRIAL AI &amp; RESEARCH</span>
+    <nav class="suite-links">
+      <a class="active" href="https://tabishsyed777.github.io/plantpilot-cmapss/">PlantPilot</a>
+      <a href="https://tabishsyed777.github.io/agentgym/">AgentGym</a>
+      <a href="https://tabishsyed777.github.io/metricmd-olist/">MetricMD</a>
+      <a href="https://tabishsyed777.github.io/factory-vision-station/">Factory Vision</a>
+      <a href="https://tabishsyed777.github.io/gpu-queue-manager/">GPU Queue</a>
+    </nav>
+  </div></div>
+  <header class="nav"><div class="nav-inner">
+    <div class="brand"><div class="brand-mark">PP</div><span>PlantPilot · C-MAPSS</span></div>
+    <a class="btn btn-sm" href="https://github.com/tabishsyed777/plantpilot-cmapss" target="_blank" rel="noopener">GitHub Repo</a>
+  </div></header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Predictive Maintenance · NASA C-MAPSS FD001</div>
+        <h1>Catch engine degradation<br />40 cycles before failure.</h1>
+        <p>Streams turbofan telemetry through an 80-cycle causal rolling feature pipeline, HistGradientBoosting RUL estimator, hybrid-RAG fault diagnosis, OR-Tools repair scheduling, and a human work-order approval gate.</p>
+      </div>
+      <div class="notice"><strong>Simulated CMMS evaluation.</strong> Metrics come from the 25 held-out FD001 engines reported in the repo README. Downtime cost comparison uses simulated maintenance work orders, not live airline data.</div>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Detected before failure</div><div class="kpi-val" style="color:var(--ok)">25 / 25</div><div class="kpi-sub">0 false alarms (&gt;100 true RUL)</div></div>
+      <div class="kpi"><div class="kpi-label">Mean detection lead time</div><div class="kpi-val" style="color:var(--accent)">40 cycles</div><div class="kpi-sub">Median 39 · min 25 · max 71</div></div>
+      <div class="kpi"><div class="kpi-label">Simulated downtime savings</div><div class="kpi-val" style="color:var(--ok)">87%</div><div class="kpi-sub">$9.79M saved vs fixed-interval</div></div>
+      <div class="kpi"><div class="kpi-label">Official test RUL RMSE</div><div class="kpi-val">16.54</div><div class="kpi-sub">NASA asymmetric score: 621.6</div></div>
+    </section>
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Work-Order Approval Gate (Mock CMMS)</span><span class="badge b-warn" id="wo-badge">3 awaiting approval</span></div>
+        <div class="card-desc">Every scheduled maintenance intervention pauses at a human approval interrupt before creating a CMMS work order.</div>
+        <table><thead><tr><th>Engine</th><th>Pred RUL</th><th>Fault Hypothesis</th><th>Citation</th><th>Action</th></tr></thead><tbody id="wo-body"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">Held-Out Cost &amp; Safety Scorecard</div>
+        <div class="card-desc">25 held-out FD001 engines · LangGraph + DuckDB + FAISS.</div>
+        <div class="kv"><span>Predictive downtime cost</span><code>$1,464,500</code></div>
+        <div class="kv"><span>Fixed-interval baseline</span><code>$11,253,000</code></div>
+        <div class="kv"><span>Net simulated savings</span><code style="color:var(--ok)">$9,788,500 (87%)</code></div>
+        <div class="kv"><span>Diagnosis citation validity</span><code>100% (275 / 275)</code></div>
+        <div class="kv"><span>Policy violations</span><code>0</code></div>
+        <div class="kv"><span>Approved work orders</span><code>25 / 25</code></div>
+      </div>
+    </section>
+    <footer><span>PlantPilot · Industrial AI Portfolio</span><a href="https://github.com/tabishsyed777/plantpilot-cmapss" target="_blank" rel="noopener">github.com/tabishsyed777/plantpilot-cmapss</a></footer>
+  </main>
+  <script>
+    const wos = [
+      { id:"ENG-FD001-17", rul:"12 cycles", fault:"HPC blade fouling (s3/s7/s11)", cite:"SOP-HPC-01", status:"PENDING" },
+      { id:"ENG-FD001-24", rul:"28 cycles", fault:"LPT efficiency drift", cite:"SOP-LPT-03", status:"PENDING" },
+      { id:"ENG-FD001-41", rul:"36 cycles", fault:"Sensor drift + IF anomaly", cite:"SOP-GEN-02", status:"PENDING" }
+    ];
+    function act(id, st){ const x = wos.find(w=>w.id===id); x.status=st; render(); }
+    function render(){
+      const p = wos.filter(w=>w.status==="PENDING").length;
+      document.getElementById("wo-badge").textContent = `${p} awaiting approval`;
+      document.getElementById("wo-body").innerHTML = wos.map(w=>`<tr>
+        <td class="mono">${w.id}</td>
+        <td class="mono" style="color:${parseInt(w.rul)<15?'var(--err)':'var(--accent)'}">${w.rul}</td>
+        <td>${w.fault}</td>
+        <td class="mono" style="color:var(--muted)">${w.cite}</td>
+        <td>${w.status==="PENDING"?`<button class="btn btn-sm btn-ok" onclick="act('${w.id}','APPROVED')">Approve</button> <button class="btn btn-sm btn-err" onclick="act('${w.id}','DEFERRED')">Defer</button>`:`<span class="badge ${w.status==='APPROVED'?'b-ok':'b-warn'}">${w.status}</span>`}</td>
+      </tr>`).join("");
+    }
+    render();
+  </script>
+</body>
+</html>
