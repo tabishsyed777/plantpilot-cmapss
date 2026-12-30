@@ -1,5 +1,35 @@
 # PlantPilot · Turbofan maintenance
 
+<!-- LIVE_SITE_OVERVIEW:START -->
+## Live Demo & Web Showcase
+
+> **Live Site:** [https://tabishsyed777.github.io/plantpilot-cmapss/](https://tabishsyed777.github.io/plantpilot-cmapss/)  
+> *Catch engine degradation 40 cycles before failure.*
+
+This repository includes a self-contained, zero-build static web showcase published automatically to **GitHub Pages** from [`site/`](site/) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+### What's Inside the Live Page
+- **Interactive Experience:** Mock CMMS work-order approval gate with SOP citations and FD001 downtime cost comparison (25/25 engines detected before failure, 0 false alarms, 87% simulated savings).
+- **Architecture & Capabilities:** Animated end-to-end SVG pipeline diagram, core engineering guarantees, and intended buyer/user personas.
+- **Transparent Readiness & Quickstart:** Clear separation between verified local/benchmark evidence and remaining production milestones, plus copyable CLI setup commands.
+- **Production Frontend Standards:** Responsive desktop/tablet/mobile layout, `prefers-reduced-motion` support, light/dark readability, OpenGraph & Twitter Card metadata, canonical URL, inline SVG favicon, `robots.txt`, and optimized portrait loading (`loading="lazy"`, `decoding="async"`).
+- **Important Disclosure:** The GitHub Pages site runs entirely client-side as an interactive browser demo backed by real repository artifacts and rule models. Run the Python stack locally (see below) for full backend execution.
+
+### Deployment & Verification
+- **Source:** `site/index.html`, `site/assets/tabish-syed.jpg`, `site/robots.txt`, `site/.nojekyll`
+- **CI/CD:** `.github/workflows/pages.yml` deploys automatically on pushes to `main` touching `site/**` or the workflow file (`workflow_dispatch` supported).
+- **Manual Redeploy:** `gh workflow run pages.yml -R tabishsyed777/plantpilot-cmapss --ref main`
+
+### About the Founder
+**Tabish Syed** — AI Agent Architect · Founder of PlantPilot · C-MAPSS  
+- **Phone:** [+91 78750 12501](tel:+917875012501)  
+- **Email:** [tabishsyed05@gmail.com](mailto:tabishsyed05@gmail.com?subject=Inquiry%20%E2%80%94%20PlantPilot%20%C2%B7%20C-MAPSS)  
+- **LinkedIn:** [linkedin.com/in/tabish-syed-52970325b](https://www.linkedin.com/in/tabish-syed-52970325b/)
+
+---
+<!-- LIVE_SITE_OVERVIEW:END -->
+
+
 **When should an engine come out of service?** Replay sensor readings from NASA’s C-MAPSS FD001 dataset, inspect a remaining-life estimate and follow a proposed repair through parts availability, scheduling and approval. This is a simulation with mock work orders.
 
 Start with Python 3.12 and uv. Run `make setup`, `make train` and `make demo`. To approve each decision yourself, run `.venv/bin/python -m plantpilot.cli demo --manual`.
