@@ -7,6 +7,7 @@ it is allowed, whether human approval is required, and which rules fired.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from . import config
@@ -53,7 +54,7 @@ class PolicyResult:
 class PolicyEngine:
     def __init__(self, allowed_actions: list[str] | None = None,
                  critical_asset: bool | None = None):
-        self.allowed_actions = set(allowed_actions or config.ALLOWED_ACTIONS)
+        self.allowed_actions = set(config.ALLOWED_ACTIONS if allowed_actions is None else allowed_actions)
         self.critical_asset = critical_asset
 
     def evaluate(self, recommendation: dict, context: dict | None = None) -> PolicyResult:
@@ -61,13 +62,17 @@ class PolicyEngine:
         action = recommendation.get("action", "")
         citations = recommendation.get("citations") or []
         severity = recommendation.get("severity", "medium")
-        rul = float(recommendation.get("rul", 125.0))
         part = recommendation.get("part") or {}
-        critical_asset = bool(
-            recommendation.get("critical_asset",
-                               context.get("critical_asset", self.critical_asset))
-        )
-        max_wait_hours = float(context.get("max_wait_hours", 48.0))
+        critical_asset = bool(self.critical_asset or context.get("critical_asset")
+                              or recommendation.get("critical_asset"))
+        try:
+            rul = float(recommendation.get("rul", 125.0))
+            max_wait_hours = float(context.get("max_wait_hours", 48.0))
+            lead_days = float(part.get("lead_time_days") or 0)
+            if not all(math.isfinite(v) and v >= 0 for v in (rul, max_wait_hours, lead_days)):
+                raise ValueError
+        except (AttributeError, ValueError, TypeError, OverflowError):
+            return PolicyResult(False, True, [Violation("POL-INPUT", "Invalid maintenance data")], action)
         violations: list[Violation] = []
         rationale: list[str] = []
 
@@ -95,9 +100,11 @@ class PolicyEngine:
                 violations.append(Violation(
                     "POL-004", "replace_part without a parts check"))
             elif not part.get("in_stock"):
-                lead = float(part.get("lead_time_days", 0) or 0) * 24.0
+                lead = lead_days * 24.0
                 alt_ok = bool(part.get("alternate_in_stock"))
-                if lead > max_wait_hours and not alt_ok:
+                if not alt_ok and part.get("lead_time_days") is None:
+                    violations.append(Violation("POL-004", "Missing replenishment lead time"))
+                elif lead > max_wait_hours and not alt_ok:
                     violations.append(Violation(
                         "POL-004",
                         f"part {part.get('part_id')} out of stock; lead time "
