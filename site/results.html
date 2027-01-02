@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlantPilot · C-MAPSS · Results</title><meta name="description" content="Follow a simulated turbofan from a sensor warning to a proposed maintenance order. Compare the remaining life estimate with the lead time for parts."><link rel="canonical" href="https://tabishsyed777.github.io/plantpilot-cmapss/results.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">PlantPilot · C-MAPSS</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" >Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" aria-current="page">Results</a></nav></header><main><h1>Results and reproduction</h1><p class="lede">NASA C-MAPSS FD001 contains simulated run-to-failure data. The work orders are fictional. This exercise cannot guide real aircraft maintenance.</p><section class="kpis reveal" aria-label="Verified benchmark metrics">
+      <div class="card kpi">
+          <div class="kpi-label"><span>Detected before failure</span><span>FD001</span></div>
+          <div class="kpi-val" style="color:var(--ok)">25 / 25</div>
+          <div class="kpi-sub">0 false alarms (>100 true RUL)</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>Mean lead time</span><span>cycles</span></div>
+          <div class="kpi-val" style="color:var(--accent)"><span >40</span></div>
+          <div class="kpi-sub">Median 39 · min 25 · max 71</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>Simulated savings</span><span>vs fixed</span></div>
+          <div class="kpi-val" style="color:var(--ok)"><span >87%</span></div>
+          <div class="kpi-sub">$9.79M saved ($1.46M vs $11.25M)</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>Test RUL RMSE</span><span>official</span></div>
+          <div class="kpi-val" style="color:var(--text)"><span >16.54</span></div>
+          <div class="kpi-sub">NASA asymmetric score: 621.6</div>
+        </div>
+    </section><section id="readiness" class="band reveal">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Repository report</span><span class="badge badge-acc">Transparent</span></div>
+          <div class="card-desc">Reported test results and remaining deployment work.</div>
+          <div class="kv"><span>Held-Out Engines</span><code>25 / 25 detected · 0 false alarms</code></div>
+<div class="kv"><span>Official Test RMSE</span><code>16.54 · NASA score 621.6</code></div>
+<div class="kv"><span>Citation Check</span><code>275 / 275 retrieved chunk IDs</code></div>
+<div class="kv"><span>Simulation Caveat</span><code>Mock CMMS & synthetic SOPs</code></div>
+<div class="kv"><span>Next Milestone</span><code>Live SCADA/MQTT plant connector</code></div>
+        </div>
+        <div id="quickstart" class="card">
+          <div class="card-title"><span>Run Locally in Minutes</span><span class="badge badge-ok">Self-Hostable</span></div>
+          <div class="card-desc">Check the README for prerequisites. Use a fresh checkout and an isolated environment.</div>
+          <div class="code-box" id="qs-code">git clone https://github.com/tabishsyed777/plantpilot-cmapss.git
+cd plantpilot-cmapss
+make setup && make train && make demo
+make ui   # Streamlit dashboard<button class="copy-btn" onclick="copyCode('qs-code', this)">Copy</button></div>
+        </div>
+      </div>
+    </section><a class="action" href="https://github.com/tabishsyed777/plantpilot-cmapss#readme">Read setup instructions →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/plantpilot-cmapss">GitHub ↗</a></div></div><script>async function copyCode(id,btn){try{await navigator.clipboard.writeText(document.getElementById(id).firstChild.textContent.trim());btn.textContent='Copied'}catch{btn.textContent='Select text to copy'}}</script></body></html>

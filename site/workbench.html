@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlantPilot · C-MAPSS · Workbench</title><meta name="description" content="Follow a simulated turbofan from a sensor warning to a proposed maintenance order. Compare the remaining life estimate with the lead time for parts."><link rel="canonical" href="https://tabishsyed777.github.io/plantpilot-cmapss/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">PlantPilot · C-MAPSS</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Work orders</h1><p class="lede">Inspect the evidence and parts availability for a proposed order. Compare approval with deferral on a second order.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Every incident pauses at a LangGraph interrupt before calling the mock CMMS API.</p>
+      </div>
+      
+        <div class="grid-2-wide">
+          <div class="card">
+            <div class="card-title"><span>Work-Order Approval Gate</span><span class="badge badge-warn" id="wo-badge">3 awaiting approval</span></div>
+            <div class="card-desc">Review remaining useful life, diagnosed fault mode, and SOP citation before scheduling.</div>
+            <table><thead><tr><th>Engine</th><th>Pred RUL</th><th>Diagnosis</th><th>Citation</th><th>Action</th></tr></thead><tbody id="wo-body"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-title">Downtime Cost Comparison</div>
+            <div class="card-desc">25 held-out FD001 engines (simulated work orders).</div>
+            <div class="bar-row"><span>Fixed-interval</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#b91c1c,#ef4444)"></div></div><span class="mono">$11.25M</span></div>
+            <div class="bar-row"><span>PlantPilot</span><div class="bar-track"><div class="bar-fill" style="width:13%;background:linear-gradient(90deg,#15803d,#22c55e)"></div></div><span class="mono">$1.46M</span></div>
+            <div class="kv" style="margin-top:14px"><span>Citation validity</span><code>100% (275 / 275)</code></div>
+            <div class="kv"><span>Policy violations</span><code>0</code></div>
+          </div>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/plantpilot-cmapss">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
